@@ -19,11 +19,11 @@ namespace RegrowthReplant
         [DefaultValue(true)]
         public bool AxeUseSeedFromInventory = true;
 
-        public override bool AcceptClientChanges(ModConfig pendingConfig, int whoAmI, ref string message)
+        public override bool AcceptClientChanges(ModConfig pendingConfig, int whoAmI, ref NetworkText message)
         {
             if (!RegrowthReplant.IsPlayerLocalServerOwner(Main.player[whoAmI]))
             {
-                message = Language.GetTextValue("Mods.RegrowthReplant.Configs.OnlyOwner");
+                message = NetworkText.FromKey("Mods.RegrowthReplant.Configs.OnlyOwner");
                 return false;
             }
             return base.AcceptClientChanges(pendingConfig, whoAmI, ref message);

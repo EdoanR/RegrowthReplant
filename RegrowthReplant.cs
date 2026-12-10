@@ -1,4 +1,6 @@
+using log4net.Repository.Hierarchy;
 using Microsoft.Xna.Framework;
+using System;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -32,7 +34,7 @@ namespace RegrowthReplant
 
         public override void Load()
         {
-            On_Player.PlaceThing_Tiles_BlockPlacementForAssortedThings += On_Player_PlaceThing_Tiles_BlockPlacementForAssortedThings;
+            On_Player.PlaceThing_Tiles_BlockPlacementForAssortedThings_bool_int += On_Player_PlaceThing_Tiles_BlockPlacementForAssortedThings;
             On_WorldGen.KillTile_GetItemDrops += OnWorldKilledTileDrops;
             On_Player.ItemCheck_UseMiningTools_ActuallyUseMiningTool += OnPlayerMiningToolUse;
         }
@@ -56,7 +58,7 @@ namespace RegrowthReplant
             orig.Invoke(self, sItem, out canHitWalls, x, y);
 
             if (x != treeX || y != treeY - 1) return; // only try to replant in the tree bottom.
-            if (tile.TileType != 0) return; // only if tile was removed.
+            if (tile.TileType != TileID.Dirt) return; // only if tile was removed.
 
             var player = GetPlayerForTile(x, y);
             var shouldReplantGemcorn = ShouldReplantGemcorn(cachedTileType, player, config);
@@ -142,13 +144,13 @@ namespace RegrowthReplant
             }
         }
 
-        private bool On_Player_PlaceThing_Tiles_BlockPlacementForAssortedThings(Terraria.On_Player.orig_PlaceThing_Tiles_BlockPlacementForAssortedThings orig, Terraria.Player self, bool canPlace)
+        private bool On_Player_PlaceThing_Tiles_BlockPlacementForAssortedThings(Terraria.On_Player.orig_PlaceThing_Tiles_BlockPlacementForAssortedThings_bool_int orig, Terraria.Player self, bool canPlace, int tileToCreate)
         {
             // Change the effect of the Staff/Axe of Regrowth on herbs.
             var config = ModContent.GetInstance<RegrowthReplantServerConfig>();
             if (!config.ReplantHerbs)
             {
-                return orig.Invoke(self, canPlace);
+                return orig.Invoke(self, canPlace, tileToCreate);
             }
 
             int targetX = Player.tileTargetX;
@@ -171,7 +173,7 @@ namespace RegrowthReplant
 
             // After this Invoke the tile might be null, because it might be destroyed.
             // Because of that is important to get the info and check before this.
-            canPlace = orig.Invoke(self, canPlace);
+            canPlace = orig.Invoke(self, canPlace, tileToCreate);
 
             if (!canPlace && shouldPlace)
             {
