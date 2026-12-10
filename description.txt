@@ -2,6 +2,9 @@
 
 Staff and Axe of Regrowth automatically replant harvested herbs and gem trees!
 
+[c/6f6fff:v2.3.2]
+- Fix for Terraria v1.4.4.9 (tModLoader v2026.10.3.1)
+
 [c/6f6fff:v2.3.1]
 - Add options. (all enabled by default)
 - toggle herbs replating
